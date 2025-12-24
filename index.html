@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 Mê Cung Giáng Sinh 🎅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Snowflakes animation */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            z-index: 9999;
+            color: white;
+            font-size: 1em;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Scene 1: Maze Game */
+        .maze-scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+        }
+
+        .maze-scene.hidden {
+            display: none;
+        }
+
+        .game-header {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 40px;
+            border-radius: 20px;
+            border: 4px solid #ffd700;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .game-title {
+            font-size: 32px;
+            color: #c41e3a;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #c41e3a;
+        }
+
+        .timer {
+            color: #ff4444;
+        }
+
+        #mazeCanvas {
+            border: 6px solid #ffd700;
+            border-radius: 10px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+            background: #1a1a2e;
+            max-width: 90vw;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+
+        .maze-instructions {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 15px;
+            color: #333;
+            font-size: 18px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .maze-instructions strong {
+            color: #c41e3a;
+        }
+
+        /* Mobile Controls */
+        .mobile-controls {
+            position: absolute;
+            bottom: 120px;
+            right: 30px;
+            display: none;
+            z-index: 20;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-controls {
+                display: block;
+            }
+
+            .game-header {
+                padding: 10px 15px;
+                top: 10px;
+            }
+
+            .game-title {
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+
+            .game-stats {
+                gap: 15px;
+            }
+
+            .stat-label {
+                font-size: 11px;
+            }
+
+            .stat-value {
+                font-size: 18px;
+            }
+
+            .maze-instructions {
+                display: none; /* Hide instructions on mobile to save space */
+            }
+
+            #mazeCanvas {
+                max-width: 95vw;
+                max-height: 60vh;
+                width: auto !important;
+                height: auto !important;
+            }
+
+            .mobile-controls {
+                bottom: 20px;
+                right: 15px;
+            }
+
+            .control-pad {
+                width: 150px;
+                height: 150px;
+            }
+
+            .control-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 26px;
+            }
+
+            .control-center {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-header {
+                padding: 8px 12px;
+                top: 5px;
+            }
+
+            .game-title {
+                font-size: 14px;
+            }
+
+            .game-stats {
+                gap: 10px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .stat-value {
+                font-size: 16px;
+            }
+
+            #mazeCanvas {
+                max-width: 95vw;
+                max-height: 55vh;
+            }
+
+            .mobile-controls {
+                bottom: 10px;
+                right: 10px;
+            }
+
+            .control-pad {
+                width: 130px;
+                height: 130px;
+            }
+
+            .control-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 22px;
+                border-width: 2px;
+            }
+
+            .control-center {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        .control-pad {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+
+        .control-btn {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border: 3px solid #fff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.1s;
+        }
+
+        .control-btn:active {
+            transform: scale(0.9);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #ffed4e, #ffd700);
+        }
+
+        .control-btn.up {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .control-btn.down {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .control-btn.left {
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .control-btn.right {
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .control-btn.up:active {
+            transform: translateX(-50%) scale(0.9);
+        }
+
+        .control-btn.down:active {
+            transform: translateX(-50%) scale(0.9);
+        }
+
+        .control-btn.left:active {
+            transform: translateY(-50%) scale(0.9);
+        }
+
+        .control-btn.right:active {
+            transform: translateY(-50%) scale(0.9);
+        }
+
+        .control-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Scene 2: Gift Box */
+        .gift-scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #c41e3a 0%, #d4145a 50%, #fbb034 100%);
+        }
+
+        .gift-scene.active {
+            display: flex;
+        }
+
+        .gift-container {
+            text-align: center;
+            animation: fadeInScale 0.8s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .gift-title {
+            font-size: 56px;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            animation: pulse 1.5s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .gift-title {
+                font-size: 36px;
+                margin-bottom: 20px;
+            }
+
+            .gift-icon {
+                font-size: 180px;
+            }
+
+            .gift-text {
+                font-size: 24px;
+                margin-top: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gift-title {
+                font-size: 28px;
+            }
+
+            .gift-icon {
+                font-size: 150px;
+            }
+
+            .gift-text {
+                font-size: 20px;
+            }
+
+            .gift-sparkles {
+                font-size: 30px;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .gift-box {
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .gift-box:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .gift-icon {
+            font-size: 250px;
+            animation: bounce 2s infinite;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.4));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+
+        .gift-text {
+            margin-top: 30px;
+            font-size: 36px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .gift-sparkles {
+            position: absolute;
+            font-size: 40px;
+            animation: sparkle 1.5s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .sparkle-1 { top: -40px; left: -40px; animation-delay: 0s; }
+        .sparkle-2 { top: -40px; right: -40px; animation-delay: 0.3s; }
+        .sparkle-3 { bottom: 100px; left: -40px; animation-delay: 0.6s; }
+        .sparkle-4 { bottom: 100px; right: -40px; animation-delay: 0.9s; }
+
+        /* Scene 3: Final Scene */
+        .final-scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            background: linear-gradient(to bottom, #1e3c72 0%, #c41e3a 50%, #fbb034 100%);
+        }
+
+        .final-scene.active {
+            display: block;
+        }
+
+        .final-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 90%;
+            max-width: 1200px;
+        }
+
+        .characters-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .characters-container {
+                height: 350px;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .characters-container {
+                height: 250px;
+                gap: 20px;
+            }
+        }
+
+        .character-img {
+            width: 350px;
+            height: 350px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+            animation: characterAppear 1s ease-out;
+        }
+
+        @media (max-width: 768px) {
+            .character-img {
+                width: 250px;
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .character-img {
+                width: 150px;
+                height: 150px;
+            }
+        }
+
+        .character-1 {
+            animation: slideInLeft 1.5s ease-out;
+        }
+
+        .character-2 {
+            animation: slideInRight 1.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-200px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(200px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .heart-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            animation: heartBeat 1.5s infinite;
+            z-index: 10;
+        }
+
+        @media (max-width: 768px) {
+            .heart-container {
+                font-size: 60px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .heart-container {
+                font-size: 40px;
+            }
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            25% { transform: translate(-50%, -50%) scale(1.3); }
+        }
+
+        .christmas-message {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 60px;
+            border-radius: 30px;
+            border: 5px solid #ffd700;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            animation: messageAppear 2s ease-out 1s both;
+        }
+
+        @media (max-width: 768px) {
+            .christmas-message {
+                padding: 25px 35px;
+                border-radius: 20px;
+                border-width: 3px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .christmas-message {
+                padding: 20px 25px;
+                border-radius: 15px;
+            }
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-title {
+            font-size: 56px;
+            color: #c41e3a;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .message-title {
+                font-size: 36px;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message-title {
+                font-size: 24px;
+                margin-bottom: 10px;
+            }
+        }
+
+        .message-text {
+            font-size: 32px;
+            color: #2c5364;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .message-text {
+                font-size: 22px;
+                margin: 10px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message-text {
+                font-size: 16px;
+                margin: 8px 0;
+                line-height: 1.5;
+            }
+        }
+
+        .message-emoji {
+            font-size: 48px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .message-emoji {
+                font-size: 36px;
+                margin: 15px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message-emoji {
+                font-size: 28px;
+                margin: 10px 0;
+            }
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 50px 70px;
+            border-radius: 25px;
+            border: 5px solid #ffd700;
+            color: white;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            max-width: 90vw;
+        }
+
+        @media (max-width: 768px) {
+            .modal {
+                padding: 35px 45px;
+                border-width: 4px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal {
+                padding: 25px 30px;
+                border-width: 3px;
+                border-radius: 15px;
+            }
+        }
+
+        .modal.active {
+            display: block;
+            animation: modalPop 0.4s ease-out;
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            font-size: 52px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .modal h2 {
+                font-size: 36px;
+                margin-bottom: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal h2 {
+                font-size: 28px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .modal p {
+            font-size: 26px;
+            margin: 15px 0;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .modal p {
+                font-size: 20px;
+                margin: 12px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal p {
+                font-size: 16px;
+                margin: 10px 0;
+            }
+        }
+
+        .modal button {
+            margin-top: 35px;
+            padding: 18px 50px;
+            font-size: 26px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .modal button {
+                margin-top: 25px;
+                padding: 15px 40px;
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal button {
+                margin-top: 20px;
+                padding: 12px 30px;
+                font-size: 18px;
+                border-radius: 10px;
+            }
+        }
+
+        .modal button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .success {
+            color: #4ecca3;
+        }
+
+        .failure {
+            color: #ff6b6b;
+        }
+
+        /* Decorative elements */
+        .decoration {
+            position: fixed;
+            font-size: 60px;
+            opacity: 0.3;
+            animation: rotate 20s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .deco-1 { top: 10%; left: 5%; }
+        .deco-2 { top: 15%; right: 8%; }
+        .deco-3 { bottom: 10%; left: 10%; }
+        .deco-4 { bottom: 15%; right: 5%; }
+
+        /* Scene 0: Question Scene */
+        .question-scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff6b95 0%, #ffa07a 50%, #ffd700 100%);
+            z-index: 400;
+        }
+
+        .question-scene.hidden {
+            display: none;
+        }
+
+        .question-container {
+            text-align: center;
+            max-width: 90%;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-title {
+            font-size: 48px;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .question-title {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .question-title {
+                font-size: 24px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .question-text {
+            font-size: 36px;
+            color: #fff;
+            background: rgba(196, 30, 58, 0.9);
+            padding: 30px 40px;
+            border-radius: 25px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 4px solid #ffd700;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .question-text {
+                font-size: 24px;
+                padding: 20px 30px;
+                margin-bottom: 35px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .question-text {
+                font-size: 18px;
+                padding: 15px 20px;
+                margin-bottom: 25px;
+            }
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 992px) {
+            .options-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+
+        .option-bubble {
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            padding: 25px 30px;
+            border-radius: 50px;
+            border: 4px solid #c41e3a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-bubble:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+            border-color: #ffd700;
+        }
+
+        .option-bubble.correct {
+            background: linear-gradient(135deg, #4ecca3 0%, #3ba683 100%);
+            border-color: #ffd700;
+            animation: correctPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+            }
+            50% {
+                transform: scale(1.08);
+                box-shadow: 0 15px 40px rgba(255, 215, 0, 0.6);
+            }
+        }
+
+        .option-bubble.shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            75% { transform: translateX(15px); }
+        }
+
+        .option-bubble.fade-out {
+            animation: fadeOutAndShrink 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeOutAndShrink {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8) rotateZ(10deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) rotateZ(45deg);
+                height: 0;
+                padding: 0;
+                margin: 0;
+            }
+        }
+
+        .option-text {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .option-bubble.correct .option-text {
+            color: white;
+            font-size: 22px;
+        }
+
+        @media (max-width: 768px) {
+            .option-bubble {
+                padding: 20px 25px;
+            }
+
+            .option-text {
+                font-size: 16px;
+            }
+
+            .option-bubble.correct .option-text {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .option-bubble {
+                padding: 15px 20px;
+            }
+
+            .option-text {
+                font-size: 14px;
+            }
+
+            .option-bubble.correct .option-text {
+                font-size: 16px;
+            }
+        }
+
+        .wrong-feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 107, 107, 0.95);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            z-index: 500;
+            display: none;
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .wrong-feedback.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .wrong-feedback {
+                font-size: 24px;
+                padding: 20px 35px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .wrong-feedback {
+                font-size: 18px;
+                padding: 15px 25px;
+            }
+        }
+
+        /* Correct Message */
+        .correct-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b95 0%, #ffa07a 50%, #ffd700 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 600;
+            animation: fadeInBg 0.5s ease-out;
+        }
+
+        @keyframes fadeInBg {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .correct-message.show {
+            display: flex;
+        }
+
+        .message-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 60px 80px;
+            border-radius: 40px;
+            border: 6px solid #ffd700;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            animation: messageSlideIn 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes messageSlideIn {
+            from {
+                transform: translateY(-100px) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .message-box::before {
+            content: '💕';
+            position: absolute;
+            font-size: 120px;
+            opacity: 0.1;
+            top: -20px;
+            right: -20px;
+            animation: rotate 10s linear infinite;
+        }
+
+        .message-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .message-emoji-big {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .message-main-text {
+            font-size: 48px;
+            color: #c41e3a;
+            font-weight: bold;
+            margin: 20px 0;
+            line-height: 1.4;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-hearts {
+            font-size: 36px;
+            margin: 20px 0;
+            animation: heartFloat 2s infinite;
+        }
+
+        @keyframes heartFloat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .message-sub-text {
+            font-size: 24px;
+            color: #666;
+            margin-top: 15px;
+        }
+
+        /* Game Tutorial Overlay */
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            animation: fadeInBg 0.5s ease-out;
+        }
+
+        .tutorial-overlay.show {
+            display: flex;
+        }
+
+        .tutorial-box {
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            padding: 50px 60px;
+            border-radius: 30px;
+            border: 5px solid #ffd700;
+            box-shadow: 0 20px 60px rgba(255, 215, 0, 0.5);
+            max-width: 700px;
+            text-align: center;
+            animation: tutorialPop 0.6s ease-out;
+        }
+
+        @keyframes tutorialPop {
+            from {
+                transform: scale(0.7) translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .tutorial-title {
+            font-size: 42px;
+            color: #c41e3a;
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tutorial-content {
+            font-size: 22px;
+            color: #333;
+            line-height: 1.8;
+            margin: 25px 0;
+        }
+
+        .tutorial-highlight {
+            color: #c41e3a;
+            font-weight: bold;
+            font-size: 26px;
+        }
+
+        .tutorial-icons {
+            font-size: 48px;
+            margin: 20px 0;
+        }
+
+        .start-game-btn {
+            margin-top: 35px;
+            padding: 20px 60px;
+            font-size: 28px;
+            background: linear-gradient(135deg, #4ecca3, #3ba683);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 8px 25px rgba(78, 204, 163, 0.4);
+            transition: all 0.3s;
+            animation: btnPulse 2s infinite;
+        }
+
+        @keyframes btnPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 8px 25px rgba(78, 204, 163, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 12px 35px rgba(78, 204, 163, 0.6);
+            }
+        }
+
+        .start-game-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(78, 204, 163, 0.7);
+        }
+
+        .start-game-btn:active {
+            transform: scale(0.95);
+        }
+
+        .game-header.compact {
+            padding: 8px 20px !important;
+        }
+
+        .game-header.compact .game-title,
+        .game-header.compact .stat-item:not(.timer-stat) {
+            display: none;
+        }
+
+        .game-header.compact .game-stats {
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .tutorial-box {
+                padding: 35px 40px;
+                max-width: 90%;
+            }
+
+            .tutorial-title {
+                font-size: 32px;
+                margin-bottom: 20px;
+            }
+
+            .tutorial-content {
+                font-size: 18px;
+            }
+
+            .tutorial-highlight {
+                font-size: 20px;
+            }
+
+            .tutorial-icons {
+                font-size: 36px;
+            }
+
+            .start-game-btn {
+                font-size: 22px;
+                padding: 15px 45px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tutorial-box {
+                padding: 25px 30px;
+            }
+
+            .tutorial-title {
+                font-size: 24px;
+            }
+
+            .tutorial-content {
+                font-size: 16px;
+            }
+
+            .tutorial-highlight {
+                font-size: 18px;
+            }
+
+            .tutorial-icons {
+                font-size: 28px;
+            }
+
+            .start-game-btn {
+                font-size: 18px;
+                padding: 12px 35px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message-box {
+                padding: 40px 50px;
+                border-width: 4px;
+            }
+
+            .message-box::before {
+                font-size: 80px;
+            }
+
+            .message-emoji-big {
+                font-size: 60px;
+            }
+
+            .message-main-text {
+                font-size: 32px;
+            }
+
+            .message-hearts {
+                font-size: 28px;
+            }
+
+            .message-sub-text {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message-box {
+                padding: 30px 35px;
+                border-radius: 25px;
+                max-width: 90%;
+            }
+
+            .message-box::before {
+                font-size: 60px;
+            }
+
+            .message-emoji-big {
+                font-size: 50px;
+            }
+
+            .message-main-text {
+                font-size: 24px;
+            }
+
+            .message-hearts {
+                font-size: 24px;
+            }
+
+            .message-sub-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Snowflakes -->
+    <div id="snowflakes"></div>
+
+    <!-- Decorations -->
+    <div class="decoration deco-1">🎄</div>
+    <div class="decoration deco-2">⭐</div>
+    <div class="decoration deco-3">🎅</div>
+    <div class="decoration deco-4">🔔</div>
+
+    <div class="game-container">
+        <!-- Scene 0: Question Scene -->
+        <div class="question-scene" id="scene0">
+            <div class="question-container">
+                <div class="question-title">🎄 Câu hỏi Giáng Sinh 🎄</div>
+                <div class="question-text">
+                    Nếu bạn và em bé của bạn lại cãi lộn<br>thì bạn sẽ làm gì? 💕
+                </div>
+                <div class="options-grid">
+                    <div class="option-bubble" data-correct="false">
+                        <div class="option-text">😤 Chứng minh mình đúng!</div>
+                    </div>
+                    <div class="option-bubble" data-correct="false">
+                        <div class="option-text">😑 Im lặng và bỏ đi</div>
+                    </div>
+                    <div class="option-bubble correct" data-correct="true">
+                        <div class="option-text">💝 Em bé bạn luôn đúng, dỗ dành cô ấy ngay bây giờ!</div>
+                    </div>
+                    <div class="option-bubble" data-correct="false">
+                        <div class="option-text">🤔 Lên mạng hỏi ý kiến</div>
+                    </div>
+                    <div class="option-bubble" data-correct="false">
+                        <div class="option-text">😴 Đợi cô ấy nguôi giận</div>
+                    </div>
+                    <div class="option-bubble" data-correct="false">
+                        <div class="option-text">🎮 Chơi game để quên chuyện</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wrong Answer Feedback -->
+        <div class="wrong-feedback" id="wrongFeedback">
+            ❌ Sai rồi! Hãy chọn lại nhé! 😅
+        </div>
+
+        <!-- Correct Answer Message -->
+        <div class="correct-message" id="correctMessage">
+            <div class="message-box">
+                <div class="message-content">
+                    <div class="message-emoji-big">🎄✨</div>
+                    <div class="message-main-text">
+                        Hẹ hẹ nhớ nha anh iu 💕
+                    </div>
+                    <div class="message-hearts">❤️ 💗 💖</div>
+                    <div class="message-sub-text">Chuẩn bị chơi game thôi! 🎮</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 1: Maze Game -->
+        <div class="maze-scene hidden" id="scene1">
+            <!-- Tutorial Overlay -->
+            <div class="tutorial-overlay" id="tutorialOverlay">
+                <div class="tutorial-box">
+                    <div class="tutorial-title">🎮 Hướng Dẫn Chơi 🎮</div>
+                    <div class="tutorial-icons">🎄 ❄️ 🎅 ❄️ 🎄</div>
+                    <div class="tutorial-content">
+                        Nhiệm vụ của bạn là tìm đường đi qua mê cung<br>
+                        để đến với <span class="tutorial-highlight">người yêu của bạn 💕</span>
+                    </div>
+                    <div class="tutorial-content">
+                        ⏱️ Thời gian: <span class="tutorial-highlight">2 phút</span><br>
+                        🕹️ Di chuyển: <span class="tutorial-highlight">Phím mũi tên ↑↓←→</span><br>
+                        📱 Hoặc dùng nút điều khiển trên màn hình
+                    </div>
+                    <div class="tutorial-icons">💝 🎁 ⭐</div>
+                    <button class="start-game-btn" id="startGameBtn">
+                        🎮 BẮT ĐẦU NGAY! 🎮
+                    </button>
+                </div>
+            </div>
+
+            <div class="game-header" id="gameHeader">
+                <div class="game-title">🎄 MÊ CUNG GIÁNG SINH 🎄</div>
+                <div class="game-stats">
+                    <div class="stat-item timer-stat">
+                        <div class="stat-label">⏱️ Thời gian</div>
+                        <div class="stat-value timer" id="timer">2:00</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">🎯 Mục tiêu</div>
+                        <div class="stat-value">Tìm người yêu! 💕</div>
+                    </div>
+                </div>
+            </div>
+
+            <canvas id="mazeCanvas"></canvas>
+
+            <div class="maze-instructions">
+                Dùng phím <strong>↑ ↓ ← →</strong> hoặc <strong>W A S D</strong> để di chuyển!<br>
+                Tìm đường đến với người yêu trong 2 phút! 💝
+            </div>
+
+            <!-- Mobile Controls -->
+            <div class="mobile-controls">
+                <div class="control-pad">
+                    <div class="control-center"></div>
+                    <div class="control-btn up" id="btnUp">⬆️</div>
+                    <div class="control-btn down" id="btnDown">⬇️</div>
+                    <div class="control-btn left" id="btnLeft">⬅️</div>
+                    <div class="control-btn right" id="btnRight">➡️</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 2: Gift Box -->
+        <div class="gift-scene" id="scene2">
+            <div class="gift-container">
+                <div class="gift-title">🎉 CHÚC MỪNG! 🎉</div>
+                <div class="gift-box" id="giftBox">
+                    <div class="gift-sparkles sparkle-1">✨</div>
+                    <div class="gift-sparkles sparkle-2">✨</div>
+                    <div class="gift-sparkles sparkle-3">✨</div>
+                    <div class="gift-sparkles sparkle-4">✨</div>
+                    <div class="gift-icon">🎁</div>
+                    <div class="gift-text">Nhấn để nhận quà Giáng sinh! 🎅</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 3: Final Scene -->
+        <div class="final-scene" id="scene3">
+            <div class="final-content">
+                <div class="characters-container">
+                    <img src="character1.png" class="character-img character-1" id="char1" alt="Character 1">
+                    <div class="heart-container">❤️</div>
+                    <img src="character2.png" class="character-img character-2" id="char2" alt="Character 2">
+                </div>
+                <div class="christmas-message">
+                    <div class="message-title">🎄 MERRY CHRISTMAS! 🎄</div>
+                    <div class="message-emoji">⭐ 🎅 🎁 🔔 ⭐</div>
+                    <div class="message-text">
+                        Hehe chúc mừng anh đã tìm được em nhó :))) <br>
+                        Và phần quà của anh đó chính là em :))) Quá đủ cho mùa noel này :)) <br>
+                        Lát sinh tồn gánh mình nha bạn.
+                    </div>
+                    <div class="message-emoji">💝 ❄️ 🌟 ❄️ 💝</div>
+                    <div class="message-text" style="font-size: 28px; color: #c41e3a;">
+                        Một mùa noel có anh và em nhó 💕
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <h2 id="modalTitle">Title</h2>
+        <p id="modalMessage">Message</p>
+        <button id="modalButton">Button</button>
+    </div>
+
+    <script>
+        // ============================================
+        // SNOWFLAKES EFFECT
+        // ============================================
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                container.appendChild(snowflake);
+            }
+        }
+        createSnowflakes();
+
+        // ============================================
+        // SCENE 0: QUESTION LOGIC
+        // ============================================
+        let wrongAttempts = 0;
+        const correctBubble = document.querySelector('.option-bubble.correct');
+        const wrongFeedback = document.getElementById('wrongFeedback');
+        const optionBubbles = document.querySelectorAll('.option-bubble');
+
+        optionBubbles.forEach(bubble => {
+            bubble.addEventListener('click', function() {
+                // Prevent clicking on already fading out bubbles
+                if (this.classList.contains('fade-out')) return;
+
+                const isCorrect = this.getAttribute('data-correct') === 'true';
+
+                if (isCorrect) {
+                    // Correct answer - show sweet message first
+                    showCorrectMessage();
+                } else {
+                    // Wrong answer - shake animation and grow correct answer
+                    wrongAttempts++;
+
+                    const wrongBubble = this;
+
+                    // Shake the wrong bubble first
+                    wrongBubble.classList.add('shake');
+
+                    // Show feedback
+                    wrongFeedback.classList.add('show');
+                    setTimeout(() => {
+                        wrongFeedback.classList.remove('show');
+                    }, 1500);
+
+                    // After shake, fade out and remove
+                    setTimeout(() => {
+                        wrongBubble.classList.remove('shake');
+                        wrongBubble.classList.add('fade-out');
+
+                        // Remove from DOM after animation
+                        setTimeout(() => {
+                            wrongBubble.remove();
+                        }, 600);
+                    }, 500);
+
+                    // Grow the correct answer
+                    const currentScale = 1 + (wrongAttempts * 0.15);
+                    correctBubble.style.transform = `scale(${currentScale})`;
+                    correctBubble.style.zIndex = '10';
+
+                    // Make it more obvious with glow
+                    if (wrongAttempts >= 2) {
+                        correctBubble.style.boxShadow = `0 0 ${20 + wrongAttempts * 10}px rgba(255, 215, 0, 0.8)`;
+                    }
+                }
+            });
+        });
+
+        function showCorrectMessage() {
+            const correctMessage = document.getElementById('correctMessage');
+            correctMessage.classList.add('show');
+
+            // After 3 seconds, transition to game
+            setTimeout(() => {
+                correctMessage.classList.remove('show');
+                goToScene1();
+            }, 3000);
+        }
+
+        function goToScene1() {
+            document.getElementById('scene0').classList.add('hidden');
+            document.getElementById('scene1').classList.remove('hidden');
+
+            // Show tutorial overlay
+            document.getElementById('tutorialOverlay').classList.add('show');
+
+            // Initialize maze but don't start timer yet
+            initMaze();
+            generateMaze();
+            drawMaze();
+            setupMobileControls();
+        }
+
+        // Start Game Button Handler
+        document.addEventListener('DOMContentLoaded', () => {
+            const startBtn = document.getElementById('startGameBtn');
+            if (startBtn) {
+                startBtn.addEventListener('click', () => {
+                    // Hide tutorial
+                    document.getElementById('tutorialOverlay').classList.remove('show');
+
+                    // Hide instructions
+                    const instructions = document.querySelector('.maze-instructions');
+                    if (instructions) {
+                        instructions.style.display = 'none';
+                    }
+
+                    // Make header compact
+                    const gameHeader = document.getElementById('gameHeader');
+                    gameHeader.classList.add('compact');
+
+                    // Start the timer NOW
+                    startTimer();
+                });
+            }
+        });
+
+        // ============================================
+        // MAZE GENERATION & GAME LOGIC
+        // ============================================
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Maze settings - Optimized for 2 minutes completion
+        const CELL_SIZE = 35;
+        const MAZE_WIDTH = 25;  // Challenging but solvable
+        const MAZE_HEIGHT = 17;
+        const WALL_THICKNESS = 3;
+
+        canvas.width = MAZE_WIDTH * CELL_SIZE;
+        canvas.height = MAZE_HEIGHT * CELL_SIZE;
+
+        let maze = [];
+        let player = { x: 0, y: 0 };
+        let target = { x: MAZE_WIDTH - 1, y: MAZE_HEIGHT - 1 };
+        let gameStartTime = null;
+        let gameTimeLimit = 120; // 2 minutes
+        let gameEnded = false;
+        let timerInterval = null;
+
+        // Character images
+        const char1Img = new Image();
+        const char2Img = new Image();
+        char1Img.src = 'character1.png';
+        char2Img.src = 'character2.png';
+
+        // Maze cell structure
+        class Cell {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.walls = { top: true, right: true, bottom: true, left: true };
+                this.visited = false;
+            }
+        }
+
+        // Initialize maze
+        function initMaze() {
+            maze = [];
+            for (let y = 0; y < MAZE_HEIGHT; y++) {
+                maze[y] = [];
+                for (let x = 0; x < MAZE_WIDTH; x++) {
+                    maze[y][x] = new Cell(x, y);
+                }
+            }
+        }
+
+        // Generate maze using Recursive Backtracking (creates challenging but solvable maze)
+        function generateMaze() {
+            const stack = [];
+            const startCell = maze[0][0];
+            startCell.visited = true;
+            stack.push(startCell);
+
+            while (stack.length > 0) {
+                const current = stack[stack.length - 1];
+                const neighbors = getUnvisitedNeighbors(current);
+
+                if (neighbors.length > 0) {
+                    const next = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    removeWalls(current, next);
+                    next.visited = true;
+                    stack.push(next);
+                } else {
+                    stack.pop();
+                }
+            }
+
+            // Add some strategic wall removals to make it challenging but fair
+            addStrategicPaths();
+        }
+
+        function getUnvisitedNeighbors(cell) {
+            const neighbors = [];
+            const { x, y } = cell;
+
+            if (y > 0 && !maze[y - 1][x].visited) neighbors.push(maze[y - 1][x]);
+            if (x < MAZE_WIDTH - 1 && !maze[y][x + 1].visited) neighbors.push(maze[y][x + 1]);
+            if (y < MAZE_HEIGHT - 1 && !maze[y + 1][x].visited) neighbors.push(maze[y + 1][x]);
+            if (x > 0 && !maze[y][x - 1].visited) neighbors.push(maze[y][x - 1]);
+
+            return neighbors;
+        }
+
+        function removeWalls(current, next) {
+            const dx = next.x - current.x;
+            const dy = next.y - current.y;
+
+            if (dx === 1) {
+                current.walls.right = false;
+                next.walls.left = false;
+            } else if (dx === -1) {
+                current.walls.left = false;
+                next.walls.right = false;
+            } else if (dy === 1) {
+                current.walls.bottom = false;
+                next.walls.top = false;
+            } else if (dy === -1) {
+                current.walls.top = false;
+                next.walls.bottom = false;
+            }
+        }
+
+        // Add strategic paths to balance difficulty
+        function addStrategicPaths() {
+            // Remove some walls to create alternative routes (makes it challenging but not impossible)
+            const wallsToRemove = Math.floor((MAZE_WIDTH * MAZE_HEIGHT) * 0.08); // 8% extra paths
+
+            for (let i = 0; i < wallsToRemove; i++) {
+                const x = Math.floor(Math.random() * MAZE_WIDTH);
+                const y = Math.floor(Math.random() * MAZE_HEIGHT);
+                const cell = maze[y][x];
+
+                const walls = ['top', 'right', 'bottom', 'left'];
+                const randomWall = walls[Math.floor(Math.random() * walls.length)];
+
+                if (randomWall === 'right' && x < MAZE_WIDTH - 1) {
+                    cell.walls.right = false;
+                    maze[y][x + 1].walls.left = false;
+                } else if (randomWall === 'bottom' && y < MAZE_HEIGHT - 1) {
+                    cell.walls.bottom = false;
+                    maze[y + 1][x].walls.top = false;
+                }
+            }
+        }
+
+        // Draw maze
+        function drawMaze() {
+            // Background
+            ctx.fillStyle = '#0a0e27';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw cells and walls
+            for (let y = 0; y < MAZE_HEIGHT; y++) {
+                for (let x = 0; x < MAZE_WIDTH; x++) {
+                    const cell = maze[y][x];
+                    const px = x * CELL_SIZE;
+                    const py = y * CELL_SIZE;
+
+                    // Cell background with gradient
+                    const isStart = (x === 0 && y === 0);
+                    const isEnd = (x === target.x && y === target.y);
+
+                    if (isStart) {
+                        ctx.fillStyle = 'rgba(76, 175, 80, 0.2)';
+                        ctx.fillRect(px, py, CELL_SIZE, CELL_SIZE);
+                    } else if (isEnd) {
+                        ctx.fillStyle = 'rgba(255, 107, 107, 0.3)';
+                        ctx.fillRect(px, py, CELL_SIZE, CELL_SIZE);
+                    }
+
+                    // Draw walls
+                    ctx.strokeStyle = '#4a90e2';
+                    ctx.lineWidth = WALL_THICKNESS;
+                    ctx.lineCap = 'round';
+
+                    if (cell.walls.top) {
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px + CELL_SIZE, py);
+                        ctx.stroke();
+                    }
+                    if (cell.walls.right) {
+                        ctx.beginPath();
+                        ctx.moveTo(px + CELL_SIZE, py);
+                        ctx.lineTo(px + CELL_SIZE, py + CELL_SIZE);
+                        ctx.stroke();
+                    }
+                    if (cell.walls.bottom) {
+                        ctx.beginPath();
+                        ctx.moveTo(px, py + CELL_SIZE);
+                        ctx.lineTo(px + CELL_SIZE, py + CELL_SIZE);
+                        ctx.stroke();
+                    }
+                    if (cell.walls.left) {
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px, py + CELL_SIZE);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Draw target (character 2)
+            const targetX = target.x * CELL_SIZE + CELL_SIZE / 2;
+            const targetY = target.y * CELL_SIZE + CELL_SIZE / 2;
+
+            if (char2Img.complete) {
+                ctx.drawImage(char2Img, targetX - CELL_SIZE/2 + 2, targetY - CELL_SIZE/2 + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+            } else {
+                // Fallback heart
+                ctx.font = '28px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('💕', targetX, targetY);
+            }
+
+            // Draw player (character 1)
+            const playerX = player.x * CELL_SIZE + CELL_SIZE / 2;
+            const playerY = player.y * CELL_SIZE + CELL_SIZE / 2;
+
+            if (char1Img.complete) {
+                ctx.save();
+                // Add glow effect to player
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ffd700';
+                ctx.drawImage(char1Img, playerX - CELL_SIZE/2 + 2, playerY - CELL_SIZE/2 + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+                ctx.restore();
+            } else {
+                // Fallback
+                ctx.fillStyle = '#ffd700';
+                ctx.beginPath();
+                ctx.arc(playerX, playerY, CELL_SIZE / 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Move player
+        function movePlayer(dx, dy) {
+            if (gameEnded) return;
+
+            const newX = player.x + dx;
+            const newY = player.y + dy;
+
+            // Check bounds
+            if (newX < 0 || newX >= MAZE_WIDTH || newY < 0 || newY >= MAZE_HEIGHT) {
+                return;
+            }
+
+            // Check walls
+            const currentCell = maze[player.y][player.x];
+            if (dx === 1 && currentCell.walls.right) return;
+            if (dx === -1 && currentCell.walls.left) return;
+            if (dy === 1 && currentCell.walls.bottom) return;
+            if (dy === -1 && currentCell.walls.top) return;
+
+            // Move player
+            player.x = newX;
+            player.y = newY;
+
+            drawMaze();
+
+            // Check win condition
+            if (player.x === target.x && player.y === target.y) {
+                winGame();
+            }
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (gameEnded) return;
+
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    e.preventDefault();
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    e.preventDefault();
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    e.preventDefault();
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    e.preventDefault();
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+
+        // Mobile controls
+        function setupMobileControls() {
+            const btnUp = document.getElementById('btnUp');
+            const btnDown = document.getElementById('btnDown');
+            const btnLeft = document.getElementById('btnLeft');
+            const btnRight = document.getElementById('btnRight');
+
+            // Touch events for better mobile response
+            btnUp.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                movePlayer(0, -1);
+            });
+
+            btnUp.addEventListener('click', (e) => {
+                e.preventDefault();
+                movePlayer(0, -1);
+            });
+
+            btnDown.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                movePlayer(0, 1);
+            });
+
+            btnDown.addEventListener('click', (e) => {
+                e.preventDefault();
+                movePlayer(0, 1);
+            });
+
+            btnLeft.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                movePlayer(-1, 0);
+            });
+
+            btnLeft.addEventListener('click', (e) => {
+                e.preventDefault();
+                movePlayer(-1, 0);
+            });
+
+            btnRight.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                movePlayer(1, 0);
+            });
+
+            btnRight.addEventListener('click', (e) => {
+                e.preventDefault();
+                movePlayer(1, 0);
+            });
+        }
+
+        // Timer
+        function startTimer() {
+            gameStartTime = Date.now();
+            timerInterval = setInterval(updateTimer, 100);
+        }
+
+        function updateTimer() {
+            if (gameEnded) return;
+
+            const elapsed = (Date.now() - gameStartTime) / 1000;
+            const timeLeft = Math.max(0, gameTimeLimit - elapsed);
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = Math.floor(timeLeft % 60);
+
+            document.getElementById('timer').textContent =
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeLeft <= 0) {
+                loseGame();
+            }
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Win/Lose
+        function winGame() {
+            gameEnded = true;
+            stopTimer();
+            showModal('🎉 HOÀN THÀNH! 🎉', 'Bạn đã tìm thấy người yêu!<br>Hãy nhận phần thưởng nào! 💝', true);
+        }
+
+        function loseGame() {
+            gameEnded = true;
+            stopTimer();
+            const elapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+            showModal('⏱️ HẾT GIỜ! ⏱️', `Đã hết 2 phút rồi!<br>Thử lại để tìm người yêu nhé! 💕`, false);
+        }
+
+        function showModal(title, message, success) {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMessage = document.getElementById('modalMessage');
+            const modalButton = document.getElementById('modalButton');
+
+            modalTitle.textContent = title;
+            modalTitle.className = success ? 'success' : 'failure';
+            modalMessage.innerHTML = message;
+            modalButton.textContent = success ? 'Nhận quà! 🎁' : 'Chơi lại! 🔄';
+
+            modal.classList.add('active');
+
+            modalButton.onclick = () => {
+                modal.classList.remove('active');
+                if (success) {
+                    goToScene2();
+                } else {
+                    resetGame();
+                }
+            };
+        }
+
+        function resetGame() {
+            gameEnded = false;
+            player = { x: 0, y: 0 };
+
+            // Reset header to normal state
+            const gameHeader = document.getElementById('gameHeader');
+            gameHeader.classList.remove('compact');
+
+            // Show tutorial again
+            document.getElementById('tutorialOverlay').classList.add('show');
+
+            // Show instructions again
+            const instructions = document.querySelector('.maze-instructions');
+            if (instructions) {
+                instructions.style.display = 'block';
+            }
+
+            // Reset maze
+            initMaze();
+            generateMaze();
+            drawMaze();
+
+            // Don't start timer - wait for start button again
+        }
+
+        // ============================================
+        // SCENE 2: GIFT BOX
+        // ============================================
+        function goToScene2() {
+            document.getElementById('scene1').classList.add('hidden');
+            document.getElementById('scene2').classList.add('active');
+
+            document.getElementById('giftBox').onclick = () => {
+                openGift();
+            };
+        }
+
+        function openGift() {
+            // Add opening animation
+            const giftIcon = document.querySelector('.gift-icon');
+            giftIcon.style.animation = 'none';
+            giftIcon.style.transform = 'scale(1.5)';
+            giftIcon.style.transition = 'all 0.5s';
+
+            setTimeout(() => {
+                goToScene3();
+            }, 600);
+        }
+
+        // ============================================
+        // SCENE 3: FINAL SCENE
+        // ============================================
+        function goToScene3() {
+            document.getElementById('scene2').classList.remove('active');
+            document.getElementById('scene3').classList.add('active');
+        }
+
+        // ============================================
+        // INITIALIZE GAME
+        // ============================================
+        function initGame() {
+            initMaze();
+            generateMaze();
+            drawMaze();
+            // Don't start timer here - wait for start button
+        }
+
+        // Start game when page loads - DON'T auto-init, wait for question answer
+        // Game will init when user answers question correctly
+        window.addEventListener('load', () => {
+            // Just prepare characters, don't start game yet
+            loadCharacters();
+        });
+    </script>
+</body>
+</html>
